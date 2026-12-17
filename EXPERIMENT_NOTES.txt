@@ -1,0 +1,121 @@
+# Experiment Notes: Parameters, Data Provenance, and Limitations
+
+These notes describe the **reduced review-candidate package**.
+They are not a certification that the complete manuscript has been reproduced.
+
+## 1. Scope and data reduction
+
+- Source programs: 10 M-language (`.m`) files in `Code/`.
+- Selected data: 24 CSV files in `Data/`.
+- Reduction removed redundant intermediate state trajectories, preview images,
+  and some unplotted diagnostics.
+- Retained numeric samples were not interpolated, fitted, or changed to force
+  agreement with the manuscript.
+- Independent recomputation datasets are **not** identified as outputs of a
+  verified native MWORKS.Syslab 2026a run.
+
+## 2. Figure-to-data mapping
+
+| Figure(s) | Data file(s) in `Data/` | Description |
+| --- | --- | --- |
+| 2–3 | `Fig02_03_Counts.csv`, `Fig02_03_Events.csv`, `Fig02_03_Static_Threshold_Scan.csv` | Event counts, times, and fixed-threshold exploration |
+| 4–5 | `Fig04_05_Plot_Data.csv` | Error components and adaptive coupling weights |
+| 7–8 | `Fig07_08_Counts.csv`, `Fig07_08_Events.csv`, `Fig07_08_Reference_and_Step_Check.csv` | Leader–follower event records and numerical checks |
+| 9 | `Fig09_Tracking_Error.csv` | Tracking-error time series |
+| 10–11 | `Fig10_11_Coupling_Weights.csv` | Coupling-weight time series |
+| 12–13 | `Fig12_13_Counts.csv`, `Fig12_13_Events.csv`, `Fig12_13_Benchmark_Sensitivity.csv`, `Fig12_13_Step_Check.csv` | Exponential-only comparisons and event records |
+| 15 | `Fig15_Plot_Data.csv`, `Fig15_Events.csv`, `Fig15_Benchmark_Validation.csv` | Static-threshold plots, events, and checks |
+| 16 | `Fig16_Plot_Data.csv`, `Fig16_Events.csv`, `Fig16_Benchmark_Validation.csv` | Exponential-threshold plots, events, and checks |
+| 18 | `Fig18_Summary.csv`, `Fig18_Events.csv`, `Fig18_Initial_States_and_Edges.csv`, `Fig18_Numerical_Check.csv` | Topology comparison, edges, initial states, and checks |
+| 19 | `Fig19_Sensitivity_Data.csv` | Parameter-sensitivity runs |
+
+These CSVs are selected for examination of plotted quantities and event
+statistics. They are not a substitute for complete raw solver state records
+when those are necessary to reproduce an additional analysis.
+
+## 3. Numerical conventions
+
+The programs commonly use:
+
+- 20 s simulation horizon;
+- RK4 numerical integration with 0.001 s default step;
+- event checks on the numerical integration grid, unless a specific source
+  program states otherwise;
+- an event-counting convention that excludes initialization broadcasts at
+  time zero.
+
+A different step size, event-detection method, or event-counting definition
+can change the recorded triggering totals.
+
+For the leaderless baseline, supplied source settings include
+`c0 = 0.01`, `kappa = 0.3`, `rho = 0.3`, `mu = 0.05`,
+`nu = 0.3`, and `delta = 1`. Other scenarios use their own settings;
+read the relevant `.m` file for exact values.
+
+## 4. Comparison design
+
+The fixed-threshold comparison in some experiments uses an endpoint-matched
+threshold, selected during exploration. This is not necessarily the only
+reasonable static comparison. Initial-matched and average-matched cases
+can lead to different quantitative conclusions.
+
+For the exponential-only benchmark, distinguish:
+
+1. **Exploratory comparison:** benchmark parameters may differ from those
+   used for the proposed method.
+2. **Matched-parameter ablation:** shared parameters are matched so that the
+   threshold-term change can be examined more directly.
+
+Do not attribute all differences in triggering counts to one threshold term
+when other benchmark parameters were changed.
+
+The exponential-only baseline is **not** a verified full implementation of
+the complete comparison protocols from references [18] or [23].
+
+## 5. Known discrepancies to resolve
+
+The reduced `Fig12_13_Counts.csv` contains the following independent results:
+
+| Configuration | Exponential-only total | Proposed total | Reduction |
+| --- | ---: | ---: | ---: |
+| Matched | 383 | 363 | 5.22% |
+| Exploratory | 444 | 363 | 18.24% |
+
+A figure previously provided for the manuscript shows **461** and **353**
+(23.43% reduction). The two sets are **not identical**.
+The manuscript figure, original event log, selected parameters, and
+reproducible program output must be reconciled before asserting exact
+reproduction or uploading a final published dataset.
+
+Other material-specific limits:
+
+- Fig. 7/8 leader-pinning initial gains and adaptation gains were partially
+  reconstructed from supplementary choices and need manuscript confirmation.
+- Fig. 15/16 program defaults can use a `tuned20s` setting different from
+  those of earlier leader–follower examples.
+- For Fig. 18, some four-agent and eight-agent runs do not meet a ±0.1
+  convergence tolerance within 20 s. Trigger counts can be sensitive to
+  numerical implementation.
+- For Fig. 19, an independently recomputed parameter scan did not recover
+  the previously stated U-shaped trend.
+- The standalone program for Fig. 14 and standalone Fig. 5 plotting program
+  are absent from the current reduced source package.
+
+## 6. Environment and release checklist
+
+**Intended environment:** MWORKS.Syslab 2026a (x64), M-language programs.
+
+Before describing this repository as fully reproducible:
+
+1. Run all relevant `.m` programs natively in that environment.
+2. Confirm software compatibility, initial states, topology, and parameter
+   selection, including exploratory versus matched baselines.
+3. Confirm figure-level values and totals against the generated event logs.
+4. Recalculate reported percentages, inter-event intervals, and convergence
+   times using explicitly stated definitions.
+5. Add any missing code needed for manuscript figures.
+6. Update the CSVs only with legitimately generated, traceable numerical
+   results and record the run settings.
+
+The purpose of these notes is transparency. Unverified agreement with
+the final manuscript must not be claimed.
